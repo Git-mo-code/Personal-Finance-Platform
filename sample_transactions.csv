@@ -1,0 +1,5 @@
+date,kind,amount,description,category
+2026-01-10,income,850.00,Synthetic payroll,
+2026-01-11,expense,23.45,Synthetic grocery purchase,
+2026-01-12,expense,10.00,Synthetic bus pass,
+2026-01-13,expense,40.00,Synthetic course materials,Education

@@ -1,0 +1,10 @@
+date,kind,amount,description,category
+2026-07-01,expense,20.00,Synthetic grocery A,Food
+2026-07-02,expense,20.00,Synthetic grocery B,Food
+2026-08-01,expense,20.00,Synthetic grocery C,Food
+2026-08-02,expense,20.00,Synthetic grocery D,Food
+2026-09-01,expense,20.00,Synthetic grocery E,Food
+2026-09-02,expense,20.00,Synthetic grocery F,Food
+2026-10-01,expense,85.00,Synthetic larger grocery purchase,Food
+2026-10-02,income,500.00,Synthetic payroll,Salary
+2026-10-03,expense,15.00,Synthetic bus pass,Transport

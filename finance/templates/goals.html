@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}
+<div class="heading"><h1>Savings goals</h1><a class="button primary" href="{{ url_for('new_goal') }}">New goal</a></div>
+<p>Record money you have set aside yourself. This does not move money or change your income, expenses or bank balance. Avoid counting the same money toward multiple goals.</p>
+{% for goal in rows %}<section class="goal-card"><h2><a href="{{ url_for('goal_detail', goal_id=goal.id) }}">{{ goal.name }}</a></h2><p>${{ goal.saved|money }} of ${{ goal.target_cents|money }} · Due {{ goal.due_date }} · <strong>{{ goal.status }}</strong></p><progress max="{{ goal.target_cents }}" value="{{ [goal.saved,goal.target_cents]|min }}" aria-label="{{ goal.name }} progress"></progress> {{ goal.percent }}%</section>{% else %}<p class="empty">No savings goals yet.</p>{% endfor %}
+{% endblock %}

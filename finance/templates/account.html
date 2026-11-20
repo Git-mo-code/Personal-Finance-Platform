@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block content %}
+<section class="account"><h1>{{ 'Create an account' if registering else 'Sign in' }}</h1>
+<p>Keep track of your income and everyday expenses.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="username">Username</label><input id="username" name="username" required maxlength="30" autocomplete="username">
+{% if registering %}<small>3–30 letters, numbers or underscores.</small>{% endif %}
+<label for="password">Password</label><input type="password" id="password" name="password" required maxlength="128" {% if registering %}minlength="12"{% endif %} autocomplete="{{ 'new-password' if registering else 'current-password' }}">
+{% if registering %}<small>At least 12 characters.</small>{% endif %}
+<button class="primary">{{ 'Create account' if registering else 'Sign in' }}</button></form>
+<p><a href="{{ url_for('login' if registering else 'register') }}">{{ 'Already have an account? Sign in' if registering else 'Create an account' }}</a></p></section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block content %}
+<h1>AI monthly insights — {{ month }}</h1>
+<p><a href="{{ url_for('dashboard', month=month) }}">Back to monthly dashboard</a></p>
+<p>AI can describe the calculated facts below. It does not calculate your official totals, modify your records or provide investment advice. Check its explanation against the evidence; wording can still be wrong.</p>
+{% if not ready %}<p class="notice">AI is not configured yet. No request will be sent. You can continue using all other features.</p>{% endif %}
+{% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+{% if observations %}<h2 class="section-title">AI-generated explanation</h2>{% for item in observations %}<section class="goal-card"><p>{{ item.explanation }}</p><p><strong>Calculated evidence:</strong> {{ item.evidence }}</p><small>Reference: {{ item.fact_id }}</small></section>{% endfor %}<p>This result describes the reviewed snapshot. Refresh after changing your records. It is not saved in your transaction history.</p>{% endif %}
+<h2 class="section-title">Review what will be sent</h2>
+<p>Only this month's calculated facts, category/budget summaries and comparison results will be sent to <strong>Google Gemini</strong> when you explicitly request an explanation. Financial summaries can still be sensitive. Usernames, individual transaction descriptions, account details and goal names are excluded. For coursework, use synthetic data. Provider usage charges may apply to your configured account.</p>
+<ul>{% for fact in summary.facts %}<li>{{ fact.text }}</li>{% endfor %}</ul>
+<details><summary>Exact summary sent to the provider</summary><pre class="summary-json">{{ summary_json }}</pre></details>
+<p>The request also includes fixed instructions for descriptive budgeting explanations and an output-format schema; it includes no other user data.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="ticket" value="{{ ticket }}"><input type="hidden" name="month" value="{{ month }}">
+<label><input type="checkbox" name="consent" value="yes" required {% if not ready or not has_data %}disabled{% endif %}> Send the displayed financial summary to Google Gemini for this request.</label>
+<button class="primary" {% if not ready or not has_data %}disabled{% endif %}>Generate explanation</button>
+</form>
+{% if not has_data %}<p>No transactions in this month. Add records or select another month on the dashboard.</p>{% endif %}
+<p>Maximum one request per minute per account in this running application. If AI is unavailable or its output fails validation, calculated facts and charts remain available.</p>
+{% endblock %}

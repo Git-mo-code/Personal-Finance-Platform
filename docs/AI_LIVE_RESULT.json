@@ -1,0 +1,13 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "http_status": 200,
+  "elapsed_seconds": 2.62,
+  "synthetic_data": "examples/dashboard_demo.csv, temporary account and database",
+  "observations": [
+    "Your recorded income exceeds your total expenses for this month.",
+    "Your spending in Food is higher than the mean of the previous three comparable periods.",
+    "A comparison for Transport is unavailable because historical category data is insufficient."
+  ],
+  "success": true,
+  "method": "Werkzeug HTTP test client with real Gemini adapter; not browser automation"
+}

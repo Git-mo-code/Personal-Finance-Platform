@@ -13,6 +13,13 @@ LOGGER = logging.getLogger(__name__)
 PROMPT = '''Explain the supplied budgeting facts in simple English for a college student.
 Return one to three brief observations, each citing exactly one supplied fact_id.
 Use only that fact: do not invent causes, purchases, income sources or missing history.
+Preserve category labels exactly as supplied. Food must remain Food; never expand
+it into groceries, restaurants, dining out or other purchase types. Do not replace
+recorded income with earnings, wages or salary unless the cited fact says so.
+A prior comparable-period mean describes the previous three comparable periods,
+not just the previous month. Do not infer trends beyond the stated comparison.
+If a fact merely gives a category total, describe only that recorded total.
+Prefer a short literal explanation over a more specific unsupported interpretation.
 Do not calculate or state numbers, currencies or percentages in explanation text;
 exact values are displayed separately by the application. Do not spell out numbers.
 Do not give investment, credit, tax or medical advice, predictions or instructions
@@ -95,6 +102,12 @@ class NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
+def valid_api_key(value):
+    """Check header safety only; the provider decides credential validity."""
+    return (isinstance(value, str) and 10 <= len(value) <= 4096
+            and all(33 <= ord(character) <= 126 for character in value))
+
+
 class GeminiInsights:
     provider='Google Gemini'
 
@@ -105,7 +118,7 @@ class GeminiInsights:
 
     @property
     def ready(self):
-        return bool(isinstance(self.api_key,str) and isinstance(self.model,str) and re.fullmatch(r'[A-Za-z0-9_-]{10,256}',self.api_key or '') and
+        return bool(valid_api_key(self.api_key) and isinstance(self.model,str) and
                     re.fullmatch(r'[a-zA-Z0-9._-]{1,100}',self.model or ''))
 
     def generate(self, summary):

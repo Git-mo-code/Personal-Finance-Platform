@@ -84,3 +84,33 @@
 - Numeric/keyword filters do not prove semantic faithfulness. Real explanations,
   current model compatibility, latency and quality still need evaluation. The
   capstone operational-AI requirement is not marked complete.
+
+## 2026-11-30 — First live Gemini connection
+
+- Fixed overly restrictive local credential character validation; configuration
+  and adapter now share a printable-ASCII header-safety check. Google validates
+  actual credentials. Three synthetic configuration checks and nine existing AI
+  checks passed. No keys are printed or committed.
+- A credential-authenticated model listing succeeded. A generation request to
+  gemini-3.8-flash returned HTTP 503 UNAVAILABLE; an earlier request timed out.
+- A synthetic-summary request to gemini-3.1-flash-lite succeeded in approximately
+  1.35 seconds and passed structural output validation. Local configuration now
+  selects that model. No personal transaction records were used.
+- Quality limitation observed: the Food explanation introduced groceries and
+  dining out, details not present in the supplied aggregate. This is a successful
+  connection check, not a passed semantic-quality evaluation or browser demo.
+
+## 2026-11-30 — Grounded explanation and live route check
+
+- Tightened the prompt to preserve category names, recorded-income terminology,
+  and the three-period comparison meaning without inventing purchase types.
+- All 44 automated tests passed (provider responses mocked in that suite).
+- Separately registered a temporary account, created the nine synthetic demo
+  transactions through HTTP routes, reviewed the October snapshot, and posted
+  consent plus its CSRF token and signed ticket through /insights. This used the
+  real configured Gemini adapter. Response: HTTP 200, 2.62 seconds, three rendered
+  explanations. Exact output is recorded in AI_LIVE_RESULT.json.
+- Manual inspection of those three explanations found them consistent with the
+  supplied facts. One successful sample does not establish general accuracy.
+  This was a Werkzeug HTTP-client check, not a visual browser acceptance test.
+- Original user accounts and records were not used by this isolated check.

@@ -11,8 +11,11 @@ Use synthetic examples during development. The interface uses USD only.
 CSV preview/import and explainable keyword categories are now available. Monthly budgets with in-app alerts and savings goals with manual contributions
 are available. The monthly dashboard and rule-based unusual-spending checks are also available.
 The Gemini insight adapter and consent/review flow are implemented, but live AI
-requests and explanation quality remain unverified until credentials are configured. Rule-based categories are not presented as generative AI.
-The existing GitHub Issues remain open; this local work has not been uploaded.
+requests have now succeeded on synthetic data using gemini-3.1-flash-lite.
+One live route check is recorded in docs/AI_LIVE_RESULT.json; broader explanation
+quality evaluation remains pending. Rule-based categories are not presented as generative AI.
+The initial application, tests and documentation have been uploaded to GitHub.
+Issue completion still requires team review.
 
 ## Install and run
 
@@ -105,7 +108,7 @@ expenses $100, net $400. Food has a $40 baseline average, $85 selected-period
 spending and a Higher spending flag (+112%, rounded down). Transport shows
 Insufficient history. This assumes no other transactions in that account.
 
-## AI monthly explanations (connection ready; live evaluation pending)
+## AI monthly explanations
 
 Choose **AI insights** or open it from a selected dashboard month. The page shows
 all facts that would be sent to Google Gemini. No request is sent on page load.
@@ -209,12 +212,13 @@ and response-time targets still need evaluation.
 The first interface uses server-rendered forms, not a separate REST frontend.
 This is an explicit simplification from the diagram's REST label; the logical
 authentication, finance and persistence boundaries are preserved. Final diagrams
-must reflect the actual interface. The optional adapter targets Google Gemini; no live provider request has yet been verified.
+must reflect the actual interface. The optional adapter targets Google Gemini; a live synthetic request and HTTP route flow have been verified.
 
 ## Live AI evaluation still required
 
-Offline adapter and route tests use explicitly named substitutes; they do not
-prove a successful Gemini call. After configuration, evaluate at least: the
+Offline adapter and route tests use explicitly named substitutes. A separate
+live synthetic route check succeeded; see docs/AI_LIVE_RESULT.json. This single
+sample does not establish general reliability. After configuration, evaluate at least: the
 synthetic historical demo, incomplete history, an over-budget month, no records,
 provider unavailability and a rejected response. For each live case record the
 model ID, date, summary facts, actual explanation, evidence agreement, latency

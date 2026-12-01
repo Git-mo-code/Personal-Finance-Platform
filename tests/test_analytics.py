@@ -108,3 +108,19 @@ class DashboardRouteTests(unittest.TestCase):
         ext['records'].delete(1,1)
         self.assertIn('Within budget',self.a.get('/dashboard?month=2026-10').text)
         self.assertEqual(ext['records'].list(1),[])
+
+    def test_pages_use_no_inline_styles_blocked_by_csp(self):
+        # The Content-Security-Policy blocks style="..." attributes, so bars and
+        # chart colours must come from <progress> elements and CSS classes.
+        self.register(self.a,'alice')
+        ext=self.app.extensions['finance']
+        ext['planning'].save_budget(1,dict(month='2026-10',category='Food',amount='100'))
+        self.add(self.a,date='2026-10-01',amount='85')
+        self.add(self.a,date='2026-10-02',amount='15',category='Transport')
+        page=self.a.get('/dashboard?month=2026-10')
+        self.assertIn("default-src 'self'",page.headers['Content-Security-Policy'])
+        self.assertIn('<progress max="10000" value="8500"',page.text)
+        self.assertIn('class="key c0"',page.text)
+        self.assertIn('class="key c1"',page.text)
+        for path in ('/dashboard?month=2026-10','/','/budgets?month=2026-10','/goals','/import','/insights?month=2026-10'):
+            self.assertNotRegex(self.a.get(path).text,r'\sstyle=',path)

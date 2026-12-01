@@ -6,6 +6,6 @@
 {% if registering %}<small>3–30 letters, numbers or underscores.</small>{% endif %}
 <label for="password">Password</label><input type="password" id="password" name="password" required maxlength="128" {% if registering %}minlength="12"{% endif %} autocomplete="{{ 'new-password' if registering else 'current-password' }}">
 {% if registering %}<small>At least 12 characters.</small>{% endif %}
-<button class="primary">{{ 'Create account' if registering else 'Sign in' }}</button></form>
-<p><a href="{{ url_for('login' if registering else 'register') }}">{{ 'Already have an account? Sign in' if registering else 'Create an account' }}</a></p></section>
+<div class="account-actions"><button class="primary">{{ 'Create account' if registering else 'Sign in' }}</button>
+<p><a href="{{ url_for('login' if registering else 'register') }}">{{ 'Already have an account? Sign in' if registering else 'Create an account' }}</a></p></div></form></section>
 {% endblock %}

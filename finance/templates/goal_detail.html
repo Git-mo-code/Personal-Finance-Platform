@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block content %}<h1>{{ goal.name }}</h1><p>Due {{ goal.due_date }} · <strong>{{ goal.status }}</strong></p>
 <p>${{ goal.saved|money }} saved of ${{ goal.target_cents|money }} · ${{ goal.remaining|money }} remaining</p>
-<progress max="{{ goal.target_cents }}" value="{{ [goal.saved,goal.target_cents]|min }}" aria-label="Goal progress"></progress> {{ goal.percent }}%
+<div class="goal-progress"><progress max="{{ goal.target_cents }}" value="{{ [goal.saved,goal.target_cents]|min }}" aria-label="Goal progress"></progress> {{ goal.percent }}%</div>
 <p><a href="{{ url_for('edit_goal', goal_id=goal.id) }}">Edit goal</a> · <a href="{{ url_for('delete_goal', goal_id=goal.id) }}">Delete goal</a> · <a href="{{ url_for('goals') }}">All goals</a></p>
 <h2 class="section-title">Record a contribution</h2><p>Only record money already set aside. This does not transfer funds or create income/expense transactions. Remove a mistaken entry below and add the corrected amount.</p>
 <form method="post" class="entry"><input type="hidden" name="csrf" value="{{ csrf }}">
@@ -9,5 +9,5 @@
 <label for="note">Note (optional)</label><input id="note" name="note" maxlength="200">
 <div class="actions"><button class="primary">Add contribution</button></div></form>
 <h2 class="section-title">Contribution history</h2>
-{% if goal.contributions %}<div class="table-wrap"><table><thead><tr><th>Date</th><th>Amount</th><th>Note</th><th>Action</th></tr></thead><tbody>{% for entry in goal.contributions|sort(attribute='date', reverse=true) %}<tr><td>{{ entry.date }}</td><td>${{ entry.amount_cents|money }}</td><td>{{ entry.note }}</td><td><a href="{{ url_for('delete_contribution', goal_id=goal.id, entry_id=entry.id) }}">Remove</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<p>No contributions recorded.</p>{% endif %}
+{% if goal.contributions %}<div class="table-wrap"><table class="stack"><thead><tr><th>Date</th><th>Amount</th><th>Note</th><th>Action</th></tr></thead><tbody>{% for entry in goal.contributions|sort(attribute='date', reverse=true) %}<tr><td data-label="Date">{{ entry.date }}</td><td data-label="Amount">${{ entry.amount_cents|money }}</td><td data-label="Note">{{ entry.note }}</td><td data-label="Action"><a href="{{ url_for('delete_contribution', goal_id=goal.id, entry_id=entry.id) }}">Remove</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No contributions recorded.</p>{% endif %}
 {% endblock %}

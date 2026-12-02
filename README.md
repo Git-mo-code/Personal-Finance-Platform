@@ -87,7 +87,7 @@ new table is created on startup.
 Open **Dashboard** and choose the current or an earlier month. Income, expenses
 and net totals are calculated from your own records. Charts show category
 expenses and up to six months of income/expenses with the same vertical scale.
-Exact values also appear in tables. The current month is labelled month-to-date;
+Exact amounts are listed beside the category chart and in an expandable monthly table. The current month is labelled month-to-date;
 months without records show zero, not a claim that no real spending occurred.
 Budget progress uses the existing calculation and the selected month.
 

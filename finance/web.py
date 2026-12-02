@@ -125,7 +125,7 @@ def create_app(data_dir=None, ai_adapter=None):
             if user_id:
                 sign_in(user_id)
                 return redirect(url_for('home'))
-            flash('Username or password is incorrect.')
+            flash('Username or password is incorrect.', 'error')
         return render_template('account.html', registering=False)
 
     @app.post('/logout')

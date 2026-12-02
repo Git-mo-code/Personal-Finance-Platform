@@ -2,15 +2,15 @@
 <h1>Review import</h1><p>Nothing has been added yet. Select valid rows and correct the categories before saving. This preview expires after 30 minutes.</p>
 <p>Possible duplicates have the same date, type, amount and description (ignoring case and extra spaces). They are unchecked by default. Identical real purchases can exist; only include them when you are sure.</p>
 <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
-<div class="table-wrap"><table><thead><tr><th>Include</th><th>CSV row</th><th>Date</th><th>Description</th><th>Type</th><th>USD</th><th>Category</th><th>Review</th></tr></thead><tbody>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Include</th><th>CSV row</th><th>Date</th><th>Description</th><th>Type</th><th>USD</th><th>Category</th><th>Review</th></tr></thead><tbody>
 {% for row in rows %}{% set i=loop.index0 %}<tr>
 {% if row['values'] is not none and not row.error %}
 {% set v=row['values'] %}
-<td><input type="checkbox" aria-label="Include row {{ row.line }}" name="selected" value="{{ i }}" {% if not row.duplicate %}checked{% endif %}></td>
-<td>{{ row.line }}</td><td>{{ v.date }}</td><td>{{ v.description }}</td><td>{{ v.kind }}</td><td>{{ v.amount_cents|money }}</td>
-<td><select aria-label="Category row {{ row.line }}" name="category_{{ i }}">{% for c in categories %}<option {% if c==v.category %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></td>
-<td>{% if row.duplicate %}<strong>Possible duplicate.</strong> {% endif %}{{ row.reason }}</td>
-{% else %}<td>—</td><td>{{ row.line }}</td><td colspan="6">{{ row.error }} Fix this row in the file and upload it again.</td>{% endif %}
+<td data-label="Include"><input type="checkbox" aria-label="Include row {{ row.line }}" name="selected" value="{{ i }}" {% if not row.duplicate %}checked{% endif %}></td>
+<td data-label="CSV row">{{ row.line }}</td><td data-label="Date">{{ v.date }}</td><td data-label="Description">{{ v.description }}</td><td data-label="Type">{{ v.kind }}</td><td data-label="USD">{{ v.amount_cents|money }}</td>
+<td data-label="Category"><select aria-label="Category row {{ row.line }}" name="category_{{ i }}">{% for c in categories %}<option {% if c==v.category %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></td>
+<td data-label="Review">{% if row.duplicate %}<strong>Possible duplicate.</strong> {% endif %}{{ row.reason }}</td>
+{% else %}<td data-label="Include">—</td><td data-label="CSV row">{{ row.line }}</td><td colspan="6" class="row-error">{{ row.error }} Fix this row in the file and upload it again.</td>{% endif %}
 </tr>{% endfor %}</tbody></table></div>
 <p><label><input type="checkbox" name="allow_duplicates" value="yes"> Include selected possible duplicates, even if already saved.</label></p>
 <div class="actions"><button name="action" value="save" class="primary">Save selected rows</button><button name="action" value="cancel">Cancel import</button></div>

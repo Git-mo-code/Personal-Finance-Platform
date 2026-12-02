@@ -126,10 +126,11 @@ header .brand{display:flex;align-items:center;gap:10px}header .brand-mark{width:
 .app .budget-row.over progress::-webkit-progress-value{background:#c8553d}.app .budget-row.over progress::-moz-progress-bar{background:#c8553d}
 .app .pill-link{color:#fff;text-decoration:none}.app .pill-link:hover{background:#6a6bdc}
 /* Phone: compact header with a Menu button that starts collapsed (no JavaScript; CSP-safe) */
-.menu-toggle{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.menu-toggle{display:none;position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .menu-button{display:none}
 @media(max-width:900px){
 .sidebar{position:relative}
+.menu-toggle{display:block}
 .menu-button{display:inline-flex;align-items:center;gap:8px;order:2;margin:0 0 0 auto;padding:8px 14px;border:1px solid #4a4a4a;border-radius:12px;color:#f4f2ec;cursor:pointer;font-size:15px;user-select:none}
 .menu-button:hover{background:#3a3a3a}
 .menu-toggle:focus-visible+.menu-button{outline:3px solid #d67b16;outline-offset:2px}
@@ -168,3 +169,14 @@ body.auth[data-theme=olive-cream] .account .primary{background:#f8f5d5;border-co
 body.auth[data-theme=blue-burgundy] .account .primary{background:#8b234b;border-color:#8b234b;color:#fff}
 body.auth[data-theme=burgundy-blue] .account .primary{background:#d4e7f8;border-color:#8b234b;color:#232323}
 body.auth .account .primary:hover{filter:brightness(.94)}
+
+.avatar-leaf{background:var(--sage)}
+.avatar-star{background:var(--sand)}
+.avatar-moon{background:var(--lilac)}
+.avatar-gem{background:#f2b8a0}
+.avatar-photo{object-fit:cover}
+.profile strong{overflow-wrap:anywhere}
+.avatar-preview{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.avatar-preview .avatar{width:52px;height:52px;margin:0;font-size:22px}
+.avatar-preview h2{margin:0;font-weight:600}
+.account-settings form.entry button,.recovery-account form button{margin-top:14px}

@@ -1,4 +1,4 @@
-{% macro logo() %}<svg class="brand-mark" viewBox="44 12 246 292" aria-hidden="true"><path d="M55 278C68 215 112 108 150 60C180 28 240 18 268 32C292 48 286 100 262 118L172 123C142 152 108 232 80 280C72 294 52 292 55 278Z"/><path d="M94 288C118 232 142 175 170 134L258 129C276 129 276 161 258 163L200 166C192 169 190 183 200 186L240 188C256 189 256 221 238 221L174 223C152 252 132 280 120 294C111 304 90 300 94 288Z"/></svg>{% endmacro %}{% set app_layout = g.user and request.endpoint not in ('login', 'register') %}<!doctype html>
+{% macro logo() %}<svg class="brand-mark" viewBox="44 12 246 292" aria-hidden="true"><path d="M55 278C68 215 112 108 150 60C180 28 240 18 268 32C292 48 286 100 262 118L172 123C142 152 108 232 80 280C72 294 52 292 55 278Z"/><path d="M94 288C118 232 142 175 170 134L258 129C276 129 276 161 258 163L200 166C192 169 190 183 200 186L240 188C256 189 256 221 238 221L174 223C152 252 132 280 120 294C111 304 90 300 94 288Z"/></svg>{% endmacro %}{% set app_layout = g.user and request.endpoint not in ('login', 'register', 'forgot_password', 'reset_password') %}<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Finance Platform</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
@@ -10,11 +10,13 @@
   ('budgets', 'Budgets', 'M12 3v9l7 4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', ['delete_budget']),
   ('goals', 'Goals', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', ['new_goal', 'edit_goal', 'goal_detail', 'delete_goal', 'delete_contribution']),
   ('monthly_insights', 'AI insights', 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', []),
+  ('settings', 'Settings', 'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M10 16v4', ['upload_avatar']),
 ] %}
 <aside class="sidebar">
   <a class="brand" href="{{ url_for('dashboard') }}">{{ logo() }}Personal Finance</a>
   <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Show menu" aria-controls="main-nav"><label for="menu-toggle" class="menu-button" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</label>
-  <div class="profile"><span class="avatar" aria-hidden="true">{{ g.user.username[:1]|upper }}</span><small>Welcome back,</small><strong>{{ g.user.username }}</strong></div>
+  {% from 'avatar.html' import profile_avatar %}
+  <div class="profile">{{ profile_avatar(g.user) }}<small>Welcome back,</small><strong>{{ g.user.display_name or g.user.username }}</strong></div>
   <nav aria-label="Main" id="main-nav">
     {% for endpoint, label, icon, related in nav %}<a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint or request.endpoint in related %} class="active" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>{{ label }}</a>{% endfor %}
   </nav>

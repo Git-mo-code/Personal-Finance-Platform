@@ -1,0 +1,8 @@
+{% macro profile_avatar(user) %}
+  {% if user.avatar == 'photo' %}
+  <img class="avatar avatar-photo" src="{{ url_for('avatar_photo') }}" alt="">
+  {% else %}
+  {% set symbols = {'leaf': '❧', 'star': '★', 'moon': '☾', 'gem': '◆'} %}
+  <span class="avatar avatar-{{ user.avatar }}" aria-hidden="true">{{ symbols.get(user.avatar, (user.display_name or user.username)[:1]|upper) }}</span>
+  {% endif %}
+{% endmacro %}

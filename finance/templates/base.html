@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Finance Platform</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body{% if app_layout %} class="app"{% endif %}>
+<body{% if app_layout %} class="app"{% elif request.endpoint in ('login', 'register') %} class="auth"{% endif %}>
 {% if app_layout %}
 {% set nav = [
   ('dashboard', 'Dashboard', 'M4 13h6V4H4zm0 7h6v-5H4zm8 0h8v-9h-8zm0-16v5h8V4z', []),
@@ -24,5 +24,7 @@
 <header><a class="brand" href="{{ url_for('home') }}">{{ logo() }}Personal Finance Platform</a></header>
 {% endif %}
 <main>{% for category, message in get_flashed_messages(with_categories=true) %}{% if category == 'error' %}<p class="notice error" role="alert">{{ message }}</p>{% else %}<p class="notice" role="status">{{ message }}</p>{% endif %}{% endfor %}{% block content %}{% endblock %}</main>
+{% if not app_layout and request.endpoint in ('login', 'register') %}<button type="button" id="theme-button" class="theme-button" data-next="orange-cream" aria-label="Change background colours" title="Change background colours" hidden></button>
+<script src="{{ url_for('static', filename='theme.js') }}"></script>{% endif %}
 </body>
 </html>

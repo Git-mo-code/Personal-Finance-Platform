@@ -141,3 +141,30 @@ header .brand{display:flex;align-items:center;gap:10px}header .brand-mark{width:
 .menu-toggle:checked~.signout{display:block;order:4;width:100%;border-top:1px solid #3a3a3a;padding-top:6px}
 .menu-toggle:checked~.signout button{width:100%;padding:11px 14px}
 }
+/* Sign-in and create-account pages: logo pattern background in 6 colour themes (default: cream paper, orange logos) */
+body.auth{background:#fbecd6 url(logo-pattern.svg) 0 0/325px;min-height:100vh}
+body.auth .account{box-shadow:0 18px 40px rgba(60,20,10,.22);border:0;border-radius:22px}
+body.auth[data-theme=orange-cream]{background-color:#ec5c29;background-image:url(logo-pattern-orange.svg)}
+body.auth[data-theme=cream-olive]{background-color:#f8f5d5;background-image:url(logo-pattern-cream.svg)}
+body.auth[data-theme=olive-cream]{background-color:#d1d066;background-image:url(logo-pattern-olive.svg)}
+body.auth[data-theme=blue-burgundy]{background-color:#d4e7f8;background-image:url(logo-pattern-blue.svg)}
+body.auth[data-theme=burgundy-blue]{background-color:#8b234b;background-image:url(logo-pattern-burgundy.svg)}
+/* Round dual-tone switch button (bottom right): shows the colours of the next theme */
+.theme-button{position:fixed;right:24px;bottom:24px;width:58px;height:58px;padding:0;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s}
+.theme-button:hover{transform:scale(1.08)}
+.theme-button[hidden]{display:none}
+.theme-button[data-next=cream-orange]{background:linear-gradient(135deg,#fbecd6 calc(50% - 1.5px),#fff calc(50% - 1.5px),#fff calc(50% + 1.5px),#ec5c29 calc(50% + 1.5px))}
+.theme-button[data-next=orange-cream]{background:linear-gradient(135deg,#ec5c29 calc(50% - 1.5px),#fff calc(50% - 1.5px),#fff calc(50% + 1.5px),#fbecd6 calc(50% + 1.5px))}
+.theme-button[data-next=cream-olive]{background:linear-gradient(135deg,#f8f5d5 calc(50% - 1.5px),#fff calc(50% - 1.5px),#fff calc(50% + 1.5px),#d1d066 calc(50% + 1.5px))}
+.theme-button[data-next=olive-cream]{background:linear-gradient(135deg,#d1d066 calc(50% - 1.5px),#fff calc(50% - 1.5px),#fff calc(50% + 1.5px),#f8f5d5 calc(50% + 1.5px))}
+.theme-button[data-next=blue-burgundy]{background:linear-gradient(135deg,#d4e7f8 calc(50% - 1.5px),#fff calc(50% - 1.5px),#fff calc(50% + 1.5px),#8b234b calc(50% + 1.5px))}
+.theme-button[data-next=burgundy-blue]{background:linear-gradient(135deg,#8b234b calc(50% - 1.5px),#fff calc(50% - 1.5px),#fff calc(50% + 1.5px),#d4e7f8 calc(50% + 1.5px))}
+@media(max-width:640px){.theme-button{right:16px;bottom:16px;width:50px;height:50px}}
+/* Sign in / Create account button follows the theme's logo colour; text colour picked for readability (all >= 4.5:1) */
+body.auth .account .primary{background:#ec5c29;border-color:#ec5c29;color:#232323;font-weight:600}
+body.auth[data-theme=orange-cream] .account .primary{background:#fbecd6;border-color:#ec5c29;color:#232323}
+body.auth[data-theme=cream-olive] .account .primary{background:#d1d066;border-color:#d1d066;color:#232323}
+body.auth[data-theme=olive-cream] .account .primary{background:#f8f5d5;border-color:#d1d066;color:#232323}
+body.auth[data-theme=blue-burgundy] .account .primary{background:#8b234b;border-color:#8b234b;color:#fff}
+body.auth[data-theme=burgundy-blue] .account .primary{background:#d4e7f8;border-color:#8b234b;color:#232323}
+body.auth .account .primary:hover{filter:brightness(.94)}

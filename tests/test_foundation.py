@@ -33,6 +33,23 @@ class FoundationTests(unittest.TestCase):
         values = dict(self.fields, **changes)
         return client.post('/transactions/new', data=dict(values, csrf=self.token(client)))
 
+    def test_sign_in_pages_have_colour_switch_without_inline_code(self):
+        # The colour button exists only on the sign-in and create-account pages,
+        # and uses an external script so the Content-Security-Policy allows it.
+        for path in ('/login', '/register'):
+            page = self.a.get(path).text
+            self.assertIn('id="theme-button"', page)
+            self.assertIn('src="/static/theme.js"', page)
+            self.assertNotRegex(page, r'<script(?![^>]*\bsrc=)')
+            self.assertNotRegex(page, r'\sstyle=')
+        for name in ('theme.js', 'logo-pattern.svg', 'logo-pattern-orange.svg', 'logo-pattern-cream.svg',
+                     'logo-pattern-olive.svg', 'logo-pattern-blue.svg', 'logo-pattern-burgundy.svg'):
+            response = self.a.get('/static/' + name)
+            self.assertEqual(response.status_code, 200, name)
+            response.close()
+        self.register(self.a, 'alice')
+        self.assertNotIn('theme-button', self.a.get('/').text)
+
     def test_signup_login_logout_and_password_hash(self):
         self.assertEqual(self.a.get('/').status_code, 302)
         self.assertEqual(self.register(self.a, 'alice').status_code, 302)

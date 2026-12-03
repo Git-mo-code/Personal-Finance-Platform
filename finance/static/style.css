@@ -180,3 +180,4 @@ body.auth .account .primary:hover{filter:brightness(.94)}
 .avatar-preview .avatar{width:52px;height:52px;margin:0;font-size:22px}
 .avatar-preview h2{margin:0;font-weight:600}
 .account-settings form.entry button,.recovery-account form button{margin-top:14px}
+body.auth .notice.warn{background:#fbf0d4;border-color:#e3b94f;border-radius:14px}

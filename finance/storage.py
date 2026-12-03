@@ -32,6 +32,25 @@ class Database:
                     created REAL NOT NULL,
                     payload BLOB NOT NULL);
             ''')
+            db.execute('BEGIN IMMEDIATE')
+            columns = {row['name'] for row in db.execute('PRAGMA table_info(users)')}
+            additions = {
+                'email': 'TEXT',
+                'avatar': "TEXT NOT NULL DEFAULT 'initial'",
+                'avatar_image': 'BLOB',
+                'display_name': "TEXT NOT NULL DEFAULT ''",
+                'start_page': "TEXT NOT NULL DEFAULT 'home'",
+                'session_version': 'INTEGER NOT NULL DEFAULT 0',
+                'pending_email': 'TEXT',
+                'email_code_hash': 'TEXT',
+                'email_code_expires': 'REAL',
+                'reset_code_hash': 'TEXT',
+                'reset_code_expires': 'REAL',
+            }
+            for column, declaration in additions.items():
+                if column not in columns:
+                    db.execute(f'ALTER TABLE users ADD COLUMN {column} {declaration}')
+            db.execute('CREATE UNIQUE INDEX IF NOT EXISTS users_verified_email ON users(email)')
         os.chmod(path, 0o600)
 
     @contextmanager
@@ -52,18 +71,85 @@ class UserRepository:
 
     def find(self, username):
         with self.database.connect() as db:
-            return db.execute('SELECT user_id,username,password_hash FROM users WHERE username=?',
+            return db.execute('SELECT user_id,username,password_hash,session_version FROM users WHERE username=?',
                               (username,)).fetchone()
 
     def get(self, user_id):
         with self.database.connect() as db:
-            return db.execute('SELECT user_id,username FROM users WHERE user_id=?',
+            return db.execute('''SELECT user_id,username,email,avatar,session_version,display_name,start_page
+                                 FROM users WHERE user_id=?''',
                               (user_id,)).fetchone()
 
     def create(self, username, password_hash):
         with self.database.connect() as db:
             return db.execute('INSERT INTO users(username,password_hash) VALUES (?,?)',
                               (username, password_hash)).lastrowid
+
+    def set_avatar(self, user_id, avatar):
+        with self.database.connect() as db:
+            db.execute('UPDATE users SET avatar=?,avatar_image=NULL WHERE user_id=?', (avatar, user_id))
+
+    def set_avatar_photo(self, user_id, image):
+        payload = self.database.cipher.encrypt(image)
+        with self.database.connect() as db:
+            db.execute("UPDATE users SET avatar='photo',avatar_image=? WHERE user_id=?",
+                       (payload, user_id))
+
+    def get_avatar_photo(self, user_id):
+        with self.database.connect() as db:
+            row = db.execute("SELECT avatar_image FROM users WHERE user_id=? AND avatar='photo'",
+                             (user_id,)).fetchone()
+        return self.database.cipher.decrypt(row['avatar_image']) if row and row['avatar_image'] else None
+
+    def update_preferences(self, user_id, display_name, start_page):
+        with self.database.connect() as db:
+            db.execute('UPDATE users SET display_name=?,start_page=? WHERE user_id=?',
+                       (display_name, start_page, user_id))
+
+    def stage_email(self, user_id, version, email, digest, expires, available_before):
+        with self.database.connect() as db:
+            return db.execute(
+                '''UPDATE users SET pending_email=?,email_code_hash=?,email_code_expires=?
+                   WHERE user_id=? AND session_version=?
+                     AND (email_code_expires IS NULL OR email_code_expires <= ?)''',
+                (email, digest, expires, user_id, version, available_before)).rowcount == 1
+
+    def verify_email(self, user_id, version, digest, now):
+        with self.database.connect() as db:
+            return db.execute(
+                '''UPDATE users SET email=pending_email,pending_email=NULL,
+                          email_code_hash=NULL,email_code_expires=NULL,
+                          reset_code_hash=NULL,reset_code_expires=NULL
+                   WHERE user_id=? AND session_version=? AND pending_email IS NOT NULL
+                     AND email_code_hash=? AND email_code_expires > ?''',
+                (user_id, version, digest, now)).rowcount == 1
+
+    def stage_reset(self, email, digest, expires, available_before):
+        with self.database.connect() as db:
+            return db.execute(
+                '''UPDATE users SET reset_code_hash=?,reset_code_expires=? WHERE email=?
+                   AND (reset_code_expires IS NULL OR reset_code_expires <= ?)''',
+                (digest, expires, email, available_before)).rowcount == 1
+
+    def has_reset(self, email, digest, now):
+        with self.database.connect() as db:
+            return db.execute(
+                'SELECT 1 FROM users WHERE email=? AND reset_code_hash=? AND reset_code_expires>?',
+                (email, digest, now)).fetchone() is not None
+
+    def password_update(self, password_hash, *, user_id=None, version=None, email=None, digest=None, now=None):
+        # This UPDATE also consumes the reset code and revokes the previous sessions.
+        condition = 'user_id=? AND session_version=?'
+        params = (user_id, version)
+        if email is not None:
+            condition = 'email=? AND reset_code_hash=? AND reset_code_expires > ?'
+            params = (email, digest, now)
+        with self.database.connect() as db:
+            return db.execute(
+                '''UPDATE users SET password_hash=?,session_version=session_version+1,
+                          reset_code_hash=NULL,reset_code_expires=NULL,
+                          pending_email=NULL,email_code_hash=NULL,email_code_expires=NULL
+                   WHERE ''' + condition, (password_hash, *params)).rowcount == 1
 
 
 class TransactionRepository:

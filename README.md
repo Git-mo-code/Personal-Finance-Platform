@@ -10,10 +10,10 @@ Use synthetic examples during development. The interface uses USD only.
 
 CSV preview/import and explainable keyword categories are now available. Monthly budgets with in-app alerts and savings goals with manual contributions
 are available. The monthly dashboard and rule-based unusual-spending checks are also available.
-The Gemini insight adapter and consent/review flow are implemented, but live AI
-requests have now succeeded on synthetic data using gemini-3.1-flash-lite.
-One live route check is recorded in docs/AI_LIVE_RESULT.json; broader explanation
-quality evaluation remains pending. Rule-based categories are not presented as generative AI.
+The Gemini insight adapter and per-request consent flow support monthly
+explanations. Live requests and reviewed outputs on synthetic data are recorded
+in [AI evaluation results](docs/AI_EVALUATION.md). Category suggestions still
+use the application's keyword rules.
 The initial application, tests and documentation have been uploaded to GitHub.
 Issue completion still requires team review.
 
@@ -155,6 +155,60 @@ categories. No key, prompt, summary or raw provider response is logged. Results
 are displayed for that response, not stored in the finance database. The adapter
 has no storage reference and cannot change transactions or budgets.
 
+## Account settings and recovery
+
+**Settings** offers a display name, a page to open after sign-in, profile
+avatars, password changes and a recovery email. Use your original username
+to sign in. Choose a preset avatar or upload a JPG, PNG or WebP photo up to
+8 MB and 24 megapixels. The app crops it to a 256×256 PNG, strips the source
+metadata, and saves the resized image encrypted in the account record. The
+photo is visible only in the signed-in account and stays out of AI summaries.
+Selecting a preset removes the saved photo from the account record.
+Use the current password when changing a password or adding/replacing a recovery
+email. The address is linked only after its emailed code is verified. **Forgot
+password?** sends a reset code to a verified address. Enter the code and a new
+password on the reset form, then sign in again. Codes expire after 15 minutes,
+can be used once, and are stored as hashes. Requests to the same address are
+spaced by at least one minute. Password changes invalidate earlier sessions.
+An existing account can add its recovery email from Settings after signing in.
+
+For email delivery, set `FINANCE_SMTP_HOST`, `FINANCE_SMTP_FROM`, and, for an
+authenticated SMTP relay, `FINANCE_SMTP_USERNAME` and
+`FINANCE_SMTP_PASSWORD` in the local launch environment. This uses TLS from
+connection start, with `FINANCE_SMTP_PORT` defaulting to 465. Use your provider's
+TLS SMTP endpoint and a sender it authorizes. Without SMTP configuration the
+app continues to support avatar and authenticated password changes. Unit
+tests use an in-memory mailbox. Actual delivery depends on the configured relay.
+
+## December presentation demo
+
+On December 3, use a fresh synthetic account and import
+`examples/december_demo.csv` (14 rows). The file includes December 2.
+If rehearsing December 1, import the valid rows and re-import to add the last
+row once its date arrives. The preview will flag already saved rows.
+
+1. From **Budgets**, set December **Food** to **$60**.
+2. Open **Dashboard**. It defaults to the current month. December shows
+   income **$500**, expenses **$100**, net recorded income **$400**.
+3. Food shows **$85 of $60**, **$25 over**, and **Higher spending**.
+   Each September–November comparison period has $40 in Food expenses on days
+   1–2, across six earlier transactions. Transport shows **Insufficient history**.
+4. Open **Review summary for AI explanation**, verify the month and the displayed
+   facts, consent, and generate. Configure Gemini on the demo computer in advance
+   and keep a capture of a successful run.
+
+For the failure demonstration, run `python demo_ai_failure.py` in a separate
+terminal. Open the printed URL on port 5007 and sign in with the printed
+disposable credentials. On AI insights, select December if necessary, review
+the summary and generate an explanation. The app shows an authentication
+error while the dashboard still displays the totals. This simulates a provider
+failure using its own temporary database. Press Ctrl+C to stop the demo.
+
+Budget progress reflects recorded spending and no forecast is calculated.
+Savings goals show recorded contributions and remaining balance without a
+suggested monthly amount. The [data model](docs/DATA_MODEL.md) distinguishes
+logical entities from the four physical tables.
+
 ## Tests
 
 ```sh
@@ -202,7 +256,8 @@ Passwords are hashed by Werkzeug. Routes scope records to the signed-in user;
 POSTs require a CSRF token. Cookies are HttpOnly and SameSite=Lax. The local server
 uses HTTP on loopback, not HTTPS. A network deployment requires HTTPS and
 `FINANCE_HTTPS=1`, an appropriate production server, login rate limiting and
-deployment review before real users/data. Account recovery is not implemented.
+deployment review before real users/data. Account recovery depends on a
+previously verified address and a configured TLS SMTP relay.
 
 Dates use the server's current local date; future transactions are rejected.
 Money is stored as integer cents. Net recorded income is not an actual bank
@@ -214,17 +269,19 @@ This is an explicit simplification from the diagram's REST label; the logical
 authentication, finance and persistence boundaries are preserved. Final diagrams
 must reflect the actual interface. The optional adapter targets Google Gemini; a live synthetic request and HTTP route flow have been verified.
 
-## Live AI evaluation still required
+## AI evaluation
 
-Offline adapter and route tests use explicitly named substitutes. A separate
-live synthetic route check succeeded; see docs/AI_LIVE_RESULT.json. This single
-sample does not establish general reliability. After configuration, evaluate at least: the
-synthetic historical demo, incomplete history, an over-budget month, no records,
-provider unavailability and a rejected response. For each live case record the
-model ID, date, summary facts, actual explanation, evidence agreement, latency
-and pass/fail with a reason. Never include the key. Do not claim test results
-until you have observed them. The capstone's operational-AI requirement is still
-pending at this stage.
+`python evaluate_ai.py` checks the scenarios with simulated provider responses.
+`python evaluate_ai.py --live` uses the configured Gemini adapter for 11 synthetic
+scenarios. It also logs an empty month with no call, a simulated invalid output,
+and a simulated provider authentication failure. Use `--config-dir` to point at
+an existing local configuration and `--output-dir` to choose the output folder.
+The script saves CSV and JSON in `instance/ai_evaluation/` by default. The CSV
+marks accepted live outputs for human review. Compare each explanation with its
+referenced fact; passing format checks alone does not establish factual accuracy.
+
+See [AI evaluation results](docs/AI_EVALUATION.md) for the reviewed December 1
+run. The earlier browser-route connection evidence is in `docs/AI_LIVE_RESULT.json`.
 
 ## References
 

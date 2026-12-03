@@ -1,0 +1,15 @@
+date,kind,amount,description,category
+2026-08-01,expense,25.00,Synthetic August groceries,Food
+2026-08-02,income,500.00,Synthetic August pay,Salary
+2026-09-01,expense,20.00,Synthetic September breakfast,Food
+2026-09-02,expense,20.00,Synthetic September groceries,Food
+2026-09-02,income,500.00,Synthetic September pay,Salary
+2026-10-01,expense,20.00,Synthetic October breakfast,Food
+2026-10-02,expense,20.00,Synthetic October groceries,Food
+2026-10-02,income,500.00,Synthetic October pay,Salary
+2026-11-01,expense,20.00,Synthetic November breakfast,Food
+2026-11-02,expense,20.00,Synthetic November groceries,Food
+2026-11-02,income,500.00,Synthetic November pay,Salary
+2026-12-01,expense,85.00,Synthetic December grocery purchase,Food
+2026-12-01,income,500.00,Synthetic December pay,Salary
+2026-12-02,expense,15.00,Synthetic December bus pass,Transport

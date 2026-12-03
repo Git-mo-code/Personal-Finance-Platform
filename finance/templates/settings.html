@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% from 'avatar.html' import profile_avatar %}
+{% block content %}
+<div class="account-settings">
+<h1>Settings</h1>
+<form class="entry" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="action" value="preferences">
+  <h2>Profile preferences</h2>
+  <label for="display-name">Display name</label>
+  <input id="display-name" name="display_name" value="{{ g.user.display_name }}" maxlength="40" autocomplete="nickname" placeholder="{{ g.user.username }}">
+  <small>Leave blank to display your username.</small>
+  <label for="start-page">Page after sign-in</label>
+  <select id="start-page" name="start_page">
+    {% for value, title in start_pages.items() %}
+    <option value="{{ value }}"{% if g.user.start_page == value %} selected{% endif %}>{{ title }}</option>
+    {% endfor %}
+  </select>
+  <button class="primary">Save preferences</button>
+</form>
+<form class="entry" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="action" value="avatar">
+  <div class="avatar-preview">{{ profile_avatar(g.user) }}<h2>Profile avatar</h2></div>
+  {% if g.user.avatar == 'photo' %}<p>Your uploaded photo is currently selected.</p>{% endif %}
+  <label for="avatar">Choose a preset avatar</label>
+  <select id="avatar" name="avatar">
+    {% for value, title in avatars.items() %}
+    <option value="{{ value }}"{% if value == g.user.avatar %} selected{% endif %}>{{ title }}</option>
+    {% endfor %}
+  </select>
+  <button class="primary">Save avatar</button>
+</form>
+<form class="entry" action="{{ url_for('upload_avatar') }}" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="avatar-photo">Upload a photo</label>
+  <input id="avatar-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required>
+  <small>JPG, PNG or WebP. Maximum 8 MB and 24 megapixels. Your photo is cropped to a square.</small>
+  <button class="primary">Upload photo</button>
+</form>
+<form class="entry" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="action" value="password">
+  <h2>Change password</h2>
+  <label for="current-password">Current password</label>
+  <input id="current-password" name="current_password" type="password" maxlength="128" autocomplete="current-password" required>
+  <label for="new-password">New password</label>
+  <input id="new-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+  <label for="confirm-password">Confirm new password</label>
+  <input id="confirm-password" name="confirmation" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+  <button class="primary">Change password</button>
+</form>
+<section class="panel">
+  <h2>Recovery email</h2>
+  {% if g.user.email %}<p>Verified address: {{ g.user.email }}</p>
+  {% else %}<p>Add a verified address to reset your password if you forget it.</p>{% endif %}
+  {% if not mail_ready %}<p class="notice warn">Email delivery is not configured for this installation.</p>{% endif %}
+  <form class="entry" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="send_email">
+    <label for="email">Recovery email address</label>
+    <input id="email" type="email" name="email" maxlength="254" autocomplete="email" required>
+    <label for="email-current-password">Current password</label>
+    <input id="email-current-password" name="current_password" type="password" maxlength="128" autocomplete="current-password" required>
+    <button class="primary"{% if not mail_ready %} disabled{% endif %}>Send verification code</button>
+  </form>
+  <form class="entry" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="verify_email">
+    <label for="verify-code">Verification code</label>
+    <input id="verify-code" name="code" autocomplete="one-time-code" maxlength="60" required>
+    <button class="primary">Verify email</button>
+  </form>
+</section>
+</div>
+{% endblock %}

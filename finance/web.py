@@ -11,7 +11,9 @@ from .models import CATEGORIES, ValidationError
 from .storage import Database, UserRepository, TransactionRepository, ImportRepository, PlanningRepository
 from .planning import PlanningService, budget_progress, goal_progress, valid_month
 from .importing import preview_csv, MAX_BYTES
-from .services import AccountService, TransactionService
+from .services import AccountService, TransactionService, AVATARS, START_PAGES
+from .avatar_images import MAX_AVATAR_BYTES, prepare_avatar
+from .mailing import SMTPMailer
 from .analytics import dashboard_data
 from .ai_insights import configured_adapter, InsightService, build_summary, summary_digest, AIUnavailable, MESSAGES
 
@@ -29,7 +31,7 @@ def secret_file(path, generate, allow_create=True):
     return value
 
 
-def create_app(data_dir=None, ai_adapter=None):
+def create_app(data_dir=None, ai_adapter=None, mailer=None):
     app = Flask(__name__)
     directory = Path(data_dir or os.environ.get('FINANCE_DATA_DIR') or
                      Path(__file__).resolve().parents[1] / 'instance')
@@ -46,6 +48,7 @@ def create_app(data_dir=None, ai_adapter=None):
     database = Database(directory / 'finance.sqlite3', key)
     users = UserRepository(database)
     accounts = AccountService(users)
+    mailer = mailer if mailer is not None else SMTPMailer()
     records = TransactionRepository(database)
     transactions = TransactionService(records)
     imports = ImportRepository(database, records)
@@ -70,8 +73,14 @@ def create_app(data_dir=None, ai_adapter=None):
         if 'csrf' not in session:
             session['csrf'] = secrets.token_hex(32)
         g.user = users.get(session['user_id']) if 'user_id' in session else None
-        if request.endpoint not in ('login', 'register') and g.user is None:
+        if g.user is not None and session.get('version', 0) != g.user['session_version']:
+            g.user = None
+            session.clear()
+            session['csrf'] = secrets.token_hex(32)
+        if request.endpoint not in ('login', 'register', 'forgot_password', 'reset_password') and g.user is None:
             return redirect(url_for('login'))
+        if request.endpoint == 'upload_avatar':
+            request.max_content_length = MAX_AVATAR_BYTES + 64 * 1024
         if request.method == 'POST' and not secrets.compare_digest(
                 session['csrf'], request.form.get('csrf', '')):
             abort(400, 'Form expired. Open the page again and retry.')
@@ -96,6 +105,12 @@ def create_app(data_dir=None, ai_adapter=None):
     def invalid(error):
         return render_template('error.html', message=str(error)), 400
 
+    @app.errorhandler(413)
+    def request_too_large(error):
+        message = ('Choose a photo that is 8 MB or smaller.' if request.endpoint == 'upload_avatar'
+                   else 'This upload is too large.')
+        return render_template('error.html', message=message), 413
+
     @app.errorhandler(sqlite3.Error)
     @app.errorhandler(InvalidToken)
     def storage_error(error):
@@ -106,9 +121,9 @@ def create_app(data_dir=None, ai_adapter=None):
     def unexpected(error):
         return render_template('error.html', message='An unexpected error occurred.'), 500
 
-    def sign_in(user_id):
+    def sign_in(user_id, version=0):
         session.clear()
-        session.update(user_id=user_id, csrf=secrets.token_hex(32))
+        session.update(user_id=user_id, version=version, csrf=secrets.token_hex(32))
         session.permanent = True
 
     @app.route('/register', methods=['GET', 'POST'])
@@ -121,12 +136,78 @@ def create_app(data_dir=None, ai_adapter=None):
     @app.route('/login', methods=['GET', 'POST'])
     def login():
         if request.method == 'POST':
-            user_id = accounts.authenticate(request.form.get('username', ''), request.form.get('password', ''))
-            if user_id:
-                sign_in(user_id)
-                return redirect(url_for('home'))
+            identity = accounts.authenticate(request.form.get('username', ''), request.form.get('password', ''))
+            if identity:
+                sign_in(*identity)
+                preferences = users.get(identity[0])
+                start_page = preferences['start_page'] if preferences else 'home'
+                return redirect(url_for(start_page if start_page in START_PAGES else 'home'))
             flash('Username or password is incorrect.', 'error')
         return render_template('account.html', registering=False)
+
+    @app.route('/forgot-password', methods=['GET', 'POST'])
+    def forgot_password():
+        if request.method == 'POST':
+            accounts.send_reset(request.form.get('email', ''), mailer)
+            flash('If that address is linked to an account, a reset code will be emailed.')
+            return redirect(url_for('reset_password'))
+        return render_template('recovery.html', resetting=False, mail_ready=mailer.ready)
+
+    @app.route('/reset-password', methods=['GET', 'POST'])
+    def reset_password():
+        if request.method == 'POST':
+            accounts.reset_password(request.form.get('email', ''), request.form.get('code', ''),
+                                    request.form.get('password', ''), request.form.get('confirmation', ''))
+            session.clear()
+            flash('Password reset. Sign in with your new password.')
+            return redirect(url_for('login'))
+        return render_template('recovery.html', resetting=True, mail_ready=mailer.ready)
+
+    @app.route('/settings', methods=['GET', 'POST'])
+    def settings():
+        if request.method == 'POST':
+            action = request.form.get('action')
+            current = request.form.get('current_password', '')
+            if action == 'preferences':
+                accounts.update_preferences(g.user['user_id'], request.form.get('display_name', ''),
+                                            request.form.get('start_page', ''))
+                flash('Profile preferences saved.')
+            elif action == 'avatar':
+                avatar = request.form.get('avatar')
+                if avatar not in AVATARS:
+                    raise ValidationError('Choose one of the provided avatars.')
+                users.set_avatar(g.user['user_id'], avatar)
+                flash('Avatar updated.')
+            elif action == 'send_email':
+                accounts.send_email_verification(g.user, current, request.form.get('email', ''), mailer)
+                flash('Check your inbox and enter the verification code below.')
+            elif action == 'verify_email':
+                accounts.verify_email(g.user, request.form.get('code', ''))
+                flash('Recovery email verified.')
+            elif action == 'password':
+                version = accounts.change_password(g.user, current, request.form.get('password', ''),
+                                                   request.form.get('confirmation', ''))
+                sign_in(g.user['user_id'], version)
+                flash('Password updated. Other sessions have been signed out.')
+            else:
+                raise ValidationError('Choose a settings action.')
+            return redirect(url_for('settings'))
+        return render_template('settings.html', avatars=AVATARS, start_pages=START_PAGES,
+                               mail_ready=mailer.ready)
+
+    @app.post('/settings/avatar')
+    def upload_avatar():
+        image = prepare_avatar(request.files.get('photo'))
+        users.set_avatar_photo(g.user['user_id'], image)
+        flash('Profile photo uploaded.')
+        return redirect(url_for('settings'))
+
+    @app.get('/settings/avatar')
+    def avatar_photo():
+        image = users.get_avatar_photo(g.user['user_id'])
+        if image is None:
+            abort(404)
+        return app.response_class(image, mimetype='image/png')
 
     @app.post('/logout')
     def logout():

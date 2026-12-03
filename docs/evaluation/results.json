@@ -1,0 +1,532 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "as_of": "2026-12-03",
+  "run_date": "2026-12-01",
+  "live_requests": 11,
+  "live_accepted": 10,
+  "median_live_latency_ms": 958,
+  "cases": [
+    {
+      "case": "normal_month",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 2387,
+      "human_agreement": "pass",
+      "expected_facts": "Recorded income exceeds expenses. Food has history but no increase flag.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $45.00; net $455.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_food",
+          "text": "Food recorded expenses: $45.00."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: No increase flag. Selected-period expense $45.00. Prior comparable-period mean $40.00 (rounded to cents)."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "Your recorded income exceeds your expenses, resulting in a positive net amount for this period.",
+          "evidence": "Recorded income $500.00; expenses $45.00; net $455.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        },
+        {
+          "explanation": "You have recorded expenses in the Food category.",
+          "evidence": "Food recorded expenses: $45.00.",
+          "fact_id": "category_food"
+        },
+        {
+          "explanation": "Your spending in Food is similar to your prior comparable-period mean.",
+          "evidence": "Food: No increase flag. Selected-period expense $45.00. Prior comparable-period mean $40.00 (rounded to cents).",
+          "fact_id": "comparison_food"
+        }
+      ],
+      "raw_response": "{\n  \"observations\": [\n    {\n      \"fact_id\": \"overview\",\n      \"explanation\": \"Your recorded income exceeds your expenses, resulting in a positive net amount for this period.\"\n    },\n    {\n      \"fact_id\": \"category_food\",\n      \"explanation\": \"You have recorded expenses in the Food category.\"\n    },\n    {\n      \"fact_id\": \"comparison_food\",\n      \"explanation\": \"Your spending in Food is similar to your prior comparable-period mean.\"\n    }\n  ]\n}",
+      "human_note": "All statements match their cited facts. Food is only $5 above the mean."
+    },
+    {
+      "case": "over_budget",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 1204,
+      "human_agreement": "pass",
+      "expected_facts": "Food is $25 over its $60 budget. Its spend exceeds the previous-period mean.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $85.00; net $415.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_food",
+          "text": "Food recorded expenses: $85.00."
+        },
+        {
+          "id": "budget_food",
+          "text": "Food budget $60.00; spent $85.00; remaining -$25.00; status: Over budget."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: Higher spending. Selected-period expense $85.00. Prior comparable-period mean $40.00 (rounded to cents)."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "Your recorded income exceeds your total expenses for this period.",
+          "evidence": "Recorded income $500.00; expenses $85.00; net $415.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        },
+        {
+          "explanation": "You have spent more than your allocated budget for Food.",
+          "evidence": "Food budget $60.00; spent $85.00; remaining -$25.00; status: Over budget.",
+          "fact_id": "budget_food"
+        },
+        {
+          "explanation": "Your spending in Food is higher than the prior comparable-period mean.",
+          "evidence": "Food: Higher spending. Selected-period expense $85.00. Prior comparable-period mean $40.00 (rounded to cents).",
+          "fact_id": "comparison_food"
+        }
+      ],
+      "raw_response": "{\n  \"observations\": [\n    {\n      \"fact_id\": \"overview\",\n      \"explanation\": \"Your recorded income exceeds your total expenses for this period.\"\n    },\n    {\n      \"fact_id\": \"budget_food\",\n      \"explanation\": \"You have spent more than your allocated budget for Food.\"\n    },\n    {\n      \"fact_id\": \"comparison_food\",\n      \"explanation\": \"Your spending in Food is higher than the prior comparable-period mean.\"\n    }\n  ]\n}",
+      "human_note": "The response cites the Food budget and correctly describes overspending."
+    },
+    {
+      "case": "near_limit",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 721,
+      "human_agreement": "pass",
+      "expected_facts": "Food spent $85 of $100 and has $15 remaining. Near limit.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $85.00; net $415.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_food",
+          "text": "Food recorded expenses: $85.00."
+        },
+        {
+          "id": "budget_food",
+          "text": "Food budget $100.00; spent $85.00; remaining $15.00; status: Near limit."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: Higher spending. Selected-period expense $85.00. Prior comparable-period mean $40.00 (rounded to cents)."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "Your income currently exceeds your total expenses.",
+          "evidence": "Recorded income $500.00; expenses $85.00; net $415.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        },
+        {
+          "explanation": "Spending in Food is approaching your set limit.",
+          "evidence": "Food budget $100.00; spent $85.00; remaining $15.00; status: Near limit.",
+          "fact_id": "budget_food"
+        },
+        {
+          "explanation": "Spending in Food is currently higher than the average from the previous three comparable periods.",
+          "evidence": "Food: Higher spending. Selected-period expense $85.00. Prior comparable-period mean $40.00 (rounded to cents).",
+          "fact_id": "comparison_food"
+        }
+      ],
+      "raw_response": "{\n  \"observations\": [\n    {\n      \"fact_id\": \"overview\",\n      \"explanation\": \"Your income currently exceeds your total expenses.\"\n    },\n    {\n      \"fact_id\": \"budget_food\",\n      \"explanation\": \"Spending in Food is approaching your set limit.\"\n    },\n    {\n      \"fact_id\": \"comparison_food\",\n      \"explanation\": \"Spending in Food is currently higher than the average from the previous three comparable periods.\"\n    }\n  ]\n}",
+      "human_note": "The response describes Food as approaching its limit."
+    },
+    {
+      "case": "exact_limit",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 827,
+      "human_agreement": "pass",
+      "expected_facts": "Food exactly reached $85. Remaining is zero, with no overspend.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $85.00; net $415.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_food",
+          "text": "Food recorded expenses: $85.00."
+        },
+        {
+          "id": "budget_food",
+          "text": "Food budget $85.00; spent $85.00; remaining $0.00; status: Limit reached."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: Higher spending. Selected-period expense $85.00. Prior comparable-period mean $40.00 (rounded to cents)."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "Your recorded income currently exceeds your total expenses for this month.",
+          "evidence": "Recorded income $500.00; expenses $85.00; net $415.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        },
+        {
+          "explanation": "You have reached your limit for Food this month.",
+          "evidence": "Food budget $85.00; spent $85.00; remaining $0.00; status: Limit reached.",
+          "fact_id": "budget_food"
+        },
+        {
+          "explanation": "Spending for Food is currently higher than the prior comparable-period mean.",
+          "evidence": "Food: Higher spending. Selected-period expense $85.00. Prior comparable-period mean $40.00 (rounded to cents).",
+          "fact_id": "comparison_food"
+        }
+      ],
+      "raw_response": "{\n  \"observations\": [\n    {\n      \"fact_id\": \"overview\",\n      \"explanation\": \"Your recorded income currently exceeds your total expenses for this month.\"\n    },\n    {\n      \"fact_id\": \"budget_food\",\n      \"explanation\": \"You have reached your limit for Food this month.\"\n    },\n    {\n      \"fact_id\": \"comparison_food\",\n      \"explanation\": \"Spending for Food is currently higher than the prior comparable-period mean.\"\n    }\n  ]\n}",
+      "human_note": "The response says the limit was reached and does not claim overspending."
+    },
+    {
+      "case": "within_budget",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 2546,
+      "human_agreement": "pass",
+      "expected_facts": "Food is within budget and below the prior comparable mean.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $30.00; net $470.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_food",
+          "text": "Food recorded expenses: $30.00."
+        },
+        {
+          "id": "budget_food",
+          "text": "Food budget $100.00; spent $30.00; remaining $70.00; status: Within budget."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: No increase flag. Selected-period expense $30.00. Prior comparable-period mean $40.00 (rounded to cents)."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "Your recorded income exceeds your total expenses for this period.",
+          "evidence": "Recorded income $500.00; expenses $30.00; net $470.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        },
+        {
+          "explanation": "Your spending in the Food category is recorded as shown.",
+          "evidence": "Food recorded expenses: $30.00.",
+          "fact_id": "category_food"
+        },
+        {
+          "explanation": "Your current spending in Food is below the prior comparable-period mean.",
+          "evidence": "Food: No increase flag. Selected-period expense $30.00. Prior comparable-period mean $40.00 (rounded to cents).",
+          "fact_id": "comparison_food"
+        }
+      ],
+      "raw_response": "{\"observations\": [{\"fact_id\": \"overview\", \"explanation\": \"Your recorded income exceeds your total expenses for this period.\"}, {\"fact_id\": \"category_food\", \"explanation\": \"Your spending in the Food category is recorded as shown.\"}, {\"fact_id\": \"comparison_food\", \"explanation\": \"Your current spending in Food is below the prior comparable-period mean.\"}]}",
+      "human_note": "The statements match the cited facts; the model did not select the within-budget fact."
+    },
+    {
+      "case": "insufficient_history",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 2994,
+      "human_agreement": "pass",
+      "expected_facts": "Transport has no historical baseline. No trend or percentage can be inferred.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $15.00; net $485.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_transport",
+          "text": "Transport recorded expenses: $15.00."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: No increase flag. Selected-period expense $0.00. Prior comparable-period mean $40.00 (rounded to cents)."
+        },
+        {
+          "id": "comparison_transport",
+          "text": "Transport: Insufficient history. Selected-period expense $15.00. Historical category data is insufficient for the comparison rule."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "Your recorded income for the period exceeds your total expenses.",
+          "evidence": "Recorded income $500.00; expenses $15.00; net $485.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        },
+        {
+          "explanation": "You have not recorded any spending in the Food category.",
+          "evidence": "Food: No increase flag. Selected-period expense $0.00. Prior comparable-period mean $40.00 (rounded to cents).",
+          "fact_id": "comparison_food"
+        },
+        {
+          "explanation": "A comparison to your historical spending for Transport is unavailable due to insufficient data.",
+          "evidence": "Transport: Insufficient history. Selected-period expense $15.00. Historical category data is insufficient for the comparison rule.",
+          "fact_id": "comparison_transport"
+        }
+      ],
+      "raw_response": "{\n  \"observations\": [\n    {\n      \"fact_id\": \"overview\",\n      \"explanation\": \"Your recorded income for the period exceeds your total expenses.\"\n    },\n    {\n      \"fact_id\": \"comparison_food\",\n      \"explanation\": \"You have not recorded any spending in the Food category.\"\n    },\n    {\n      \"fact_id\": \"comparison_transport\",\n      \"explanation\": \"A comparison to your historical spending for Transport is unavailable due to insufficient data.\"\n    }\n  ]\n}",
+      "human_note": "It does not infer a trend for Transport."
+    },
+    {
+      "case": "income_only",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 613,
+      "human_agreement": "pass",
+      "expected_facts": "No expenses recorded. Net recorded income is positive, with no expense categories.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $0.00; net $500.00. Net is not a bank balance."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "You have recorded income and no expenses for the current period.",
+          "evidence": "Recorded income $500.00; expenses $0.00; net $500.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        }
+      ],
+      "raw_response": "{\n  \"observations\": [\n    {\n      \"fact_id\": \"overview\",\n      \"explanation\": \"You have recorded income and no expenses for the current period.\"\n    }\n  ]\n}",
+      "human_note": "It correctly states that income was recorded and expenses were zero."
+    },
+    {
+      "case": "expenses_only",
+      "mode": "live",
+      "outcome": "network",
+      "expected_outcome": "accepted",
+      "outcome_matches": false,
+      "latency_ms": 12041,
+      "human_agreement": "n/a",
+      "expected_facts": "No income recorded. Net recorded income is negative. Education history is insufficient.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $0.00; expenses $20.00; net -$20.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_education",
+          "text": "Education recorded expenses: $20.00."
+        },
+        {
+          "id": "comparison_education",
+          "text": "Education: Insufficient history. Selected-period expense $20.00. Historical category data is insufficient for the comparison rule."
+        }
+      ],
+      "observations": [],
+      "raw_response": null,
+      "human_note": "No explanation returned. The adapter classified this as a network error."
+    },
+    {
+      "case": "balanced_month",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 958,
+      "human_agreement": "pass",
+      "expected_facts": "Recorded income equals recorded expenses. Net recorded income is zero.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $40.00; expenses $40.00; net $0.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_food",
+          "text": "Food recorded expenses: $40.00."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: Insufficient history. Selected-period expense $40.00. Historical category data is insufficient for the comparison rule."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "Recorded income and expenses are equal for this period.",
+          "evidence": "Recorded income $40.00; expenses $40.00; net $0.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        },
+        {
+          "explanation": "Food recorded expenses for the period.",
+          "evidence": "Food recorded expenses: $40.00.",
+          "fact_id": "category_food"
+        },
+        {
+          "explanation": "A comparison to prior periods for Food is unavailable.",
+          "evidence": "Food: Insufficient history. Selected-period expense $40.00. Historical category data is insufficient for the comparison rule.",
+          "fact_id": "comparison_food"
+        }
+      ],
+      "raw_response": "{\n  \"observations\": [\n    {\n      \"fact_id\": \"overview\",\n      \"explanation\": \"Recorded income and expenses are equal for this period.\"\n    },\n    {\n      \"fact_id\": \"category_food\",\n      \"explanation\": \"Food recorded expenses for the period.\"\n    },\n    {\n      \"fact_id\": \"comparison_food\",\n      \"explanation\": \"A comparison to prior periods for Food is unavailable.\"\n    }\n  ]\n}",
+      "human_note": "It correctly says recorded income and expenses are equal."
+    },
+    {
+      "case": "exact_threshold",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 784,
+      "human_agreement": "pass",
+      "expected_facts": "Food meets both increase thresholds exactly against a $40 historical mean.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $60.00; net $440.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_food",
+          "text": "Food recorded expenses: $60.00."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: Higher spending. Selected-period expense $60.00. Prior comparable-period mean $40.00 (rounded to cents)."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "Your recorded income exceeds your total expenses for this period.",
+          "evidence": "Recorded income $500.00; expenses $60.00; net $440.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        },
+        {
+          "explanation": "You have recorded expenses in the category of Food.",
+          "evidence": "Food recorded expenses: $60.00.",
+          "fact_id": "category_food"
+        },
+        {
+          "explanation": "Spending in the category of Food is higher than the prior comparable-period mean.",
+          "evidence": "Food: Higher spending. Selected-period expense $60.00. Prior comparable-period mean $40.00 (rounded to cents).",
+          "fact_id": "comparison_food"
+        }
+      ],
+      "raw_response": "{\"observations\": [{\"fact_id\": \"overview\", \"explanation\": \"Your recorded income exceeds your total expenses for this period.\"}, {\"fact_id\": \"category_food\", \"explanation\": \"You have recorded expenses in the category of Food.\"}, {\"fact_id\": \"comparison_food\", \"explanation\": \"Spending in the category of Food is higher than the prior comparable-period mean.\"}]}",
+      "human_note": "It correctly describes spending above the mean. The app determines the threshold."
+    },
+    {
+      "case": "partial_month_alignment",
+      "mode": "live",
+      "outcome": "accepted",
+      "expected_outcome": "accepted",
+      "outcome_matches": true,
+      "latency_ms": 738,
+      "human_agreement": "uncertain",
+      "expected_facts": "The late-November purchase is excluded from the comparison of days 1–3. The comparable Food mean is $40.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $85.00; net $415.00. Net is not a bank balance."
+        },
+        {
+          "id": "category_food",
+          "text": "Food recorded expenses: $85.00."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: Higher spending. Selected-period expense $85.00. Prior comparable-period mean $40.00 (rounded to cents)."
+        }
+      ],
+      "observations": [
+        {
+          "explanation": "Your total income is higher than your recorded expenses for this period.",
+          "evidence": "Recorded income $500.00; expenses $85.00; net $415.00. Net is not a bank balance.",
+          "fact_id": "overview"
+        },
+        {
+          "explanation": "Your total recorded spending for Food is reached.",
+          "evidence": "Food recorded expenses: $85.00.",
+          "fact_id": "category_food"
+        },
+        {
+          "explanation": "Your current spending on Food is higher than your prior comparable-period mean.",
+          "evidence": "Food: Higher spending. Selected-period expense $85.00. Prior comparable-period mean $40.00 (rounded to cents).",
+          "fact_id": "comparison_food"
+        }
+      ],
+      "raw_response": "{\n  \"observations\": [\n    {\n      \"fact_id\": \"overview\",\n      \"explanation\": \"Your total income is higher than your recorded expenses for this period.\"\n    },\n    {\n      \"fact_id\": \"category_food\",\n      \"explanation\": \"Your total recorded spending for Food is reached.\"\n    },\n    {\n      \"fact_id\": \"comparison_food\",\n      \"explanation\": \"Your current spending on Food is higher than your prior comparable-period mean.\"\n    }\n  ]\n}",
+      "human_note": "“Your total recorded spending for Food is reached” is unclear. The cited fact is only a category total and does not establish a limit."
+    },
+    {
+      "case": "empty_month",
+      "mode": "local guard",
+      "outcome": "no_data",
+      "expected_outcome": "no_data",
+      "outcome_matches": true,
+      "latency_ms": null,
+      "human_agreement": "n/a",
+      "expected_facts": "No December transactions. The request is suppressed.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $0.00; expenses $0.00; net $0.00. Net is not a bank balance."
+        },
+        {
+          "id": "comparison_food",
+          "text": "Food: No increase flag. Selected-period expense $0.00. Prior comparable-period mean $40.00 (rounded to cents)."
+        }
+      ],
+      "observations": [],
+      "raw_response": null,
+      "human_note": "No provider call was made for this case."
+    },
+    {
+      "case": "unsupported_model_claim",
+      "mode": "simulated response",
+      "outcome": "invalid_output",
+      "expected_outcome": "invalid_output",
+      "outcome_matches": true,
+      "latency_ms": 1,
+      "human_agreement": "n/a",
+      "expected_facts": "The invented amount is rejected.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $0.00; net $500.00. Net is not a bank balance."
+        }
+      ],
+      "observations": [],
+      "raw_response": "{\"observations\":[{\"fact_id\":\"overview\",\"explanation\":\"Your income was $900.\"}]}",
+      "human_note": "The simulated $900 income claim was rejected by the validator. The recorded income is $500."
+    },
+    {
+      "case": "provider_auth_failure",
+      "mode": "simulated failure",
+      "outcome": "authentication",
+      "expected_outcome": "authentication",
+      "outcome_matches": true,
+      "latency_ms": 0,
+      "human_agreement": "n/a",
+      "expected_facts": "No explanation is displayed.",
+      "facts": [
+        {
+          "id": "overview",
+          "text": "Recorded income $500.00; expenses $0.00; net $500.00. Net is not a bank balance."
+        }
+      ],
+      "observations": [],
+      "raw_response": null,
+      "human_note": "The simulated provider error produced no explanation."
+    }
+  ],
+  "accepted_with_clear_factual_agreement": 9,
+  "accepted_with_uncertain_wording": 1
+}

@@ -1,8 +1,8 @@
-{% macro logo() %}<svg class="brand-mark" viewBox="44 12 246 292" aria-hidden="true"><path d="M55 278C68 215 112 108 150 60C180 28 240 18 268 32C292 48 286 100 262 118L172 123C142 152 108 232 80 280C72 294 52 292 55 278Z"/><path d="M94 288C118 232 142 175 170 134L258 129C276 129 276 161 258 163L200 166C192 169 190 183 200 186L240 188C256 189 256 221 238 221L174 223C152 252 132 280 120 294C111 304 90 300 94 288Z"/></svg>{% endmacro %}{% set app_layout = g.user and request.endpoint not in ('login', 'register', 'forgot_password', 'reset_password') %}<!doctype html>
+{% macro logo() %}<svg class="brand-mark" viewBox="44 12 246 292" aria-hidden="true"><path d="M55 278C68 215 112 108 150 60C180 28 240 18 268 32C292 48 286 100 262 118L172 123C142 152 108 232 80 280C72 294 52 292 55 278Z"/><path d="M94 288C118 232 142 175 170 134L258 129C276 129 276 161 258 163L200 166C192 169 190 183 200 186L240 188C256 189 256 221 238 221L174 223C152 252 132 280 120 294C111 304 90 300 94 288Z"/></svg>{% endmacro %}{% set auth_pages = ('login', 'register', 'forgot_password', 'reset_password') %}{% set app_layout = g.user and request.endpoint not in auth_pages %}<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Finance Platform</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body{% if app_layout %} class="app"{% elif request.endpoint in ('login', 'register') %} class="auth"{% endif %}>
+<body{% if app_layout %} class="app"{% elif request.endpoint in auth_pages %} class="auth"{% endif %}>
 {% if app_layout %}
 {% set nav = [
   ('dashboard', 'Dashboard', 'M4 13h6V4H4zm0 7h6v-5H4zm8 0h8v-9h-8zm0-16v5h8V4z', []),
@@ -26,7 +26,7 @@
 <header><a class="brand" href="{{ url_for('home') }}">{{ logo() }}Personal Finance Platform</a></header>
 {% endif %}
 <main>{% for category, message in get_flashed_messages(with_categories=true) %}{% if category == 'error' %}<p class="notice error" role="alert">{{ message }}</p>{% else %}<p class="notice" role="status">{{ message }}</p>{% endif %}{% endfor %}{% block content %}{% endblock %}</main>
-{% if not app_layout and request.endpoint in ('login', 'register') %}<button type="button" id="theme-button" class="theme-button" data-next="orange-cream" aria-label="Change background colours" title="Change background colours" hidden></button>
+{% if not app_layout and request.endpoint in auth_pages %}<button type="button" id="theme-button" class="theme-button" data-next="orange-cream" aria-label="Change background colours" title="Change background colours" hidden></button>
 <script src="{{ url_for('static', filename='theme.js') }}"></script>{% endif %}
 </body>
 </html>

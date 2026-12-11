@@ -2,20 +2,18 @@
 
 CSCI 4490 capstone. Wenlong Dong and Moustapha Fofana.
 
-## Current implementation
+## Current status (December 10, 2026)
 
-First development increment: register/sign in/sign out; add, view, edit and delete
-your own income and expense records; all-time income, expense and net totals.
-Use synthetic examples during development. The interface uses USD only.
-
-CSV preview/import and explainable keyword categories are now available. Monthly budgets with in-app alerts and savings goals with manual contributions
-are available. The monthly dashboard and rule-based unusual-spending checks are also available.
-The Gemini insight adapter and per-request consent flow support monthly
-explanations. Live requests and reviewed outputs on synthetic data are recorded
-in [AI evaluation results](docs/AI_EVALUATION.md). Category suggestions still
-use the application's keyword rules.
-The initial application, tests and documentation have been uploaded to GitHub.
-Issue completion still requires team review.
+All nine feature issues (#1–#9) are closed and the final work was merged
+through pull requests #10–#12. The release supports accounts, transaction
+entry, CSV import with review, keyword categories, monthly budgets with
+in-app alerts, savings goals, a monthly dashboard with an unusual-spending
+check, and optional Google Gemini monthly explanations with consent,
+validation and safe failure handling. All 54 automated tests pass.
+Use synthetic data only. The interface uses USD only. Live AI requests and
+reviewed outputs are recorded in [AI evaluation results](docs/AI_EVALUATION.md).
+Category suggestions use keyword rules, not AI. Design diagrams are in
+[docs/diagrams](docs/diagrams/).
 
 ## Install and run
 
@@ -215,13 +213,17 @@ logical entities from the four physical tables.
 python -m unittest discover -s tests -v
 ```
 
-Tests use temporary storage and synthetic data. They cover account validation,
-sign-in/out, CSRF rejection, transaction CRUD, exact cent arithmetic, validation,
-cross-user access rejection, persistence, encrypted payloads, missing/tampered
-keys/data, HTML escaping and the login/favicon regression. Import tests cover previews, atomic saves, duplicates, overrides,
-replay rejection, expiry, account isolation, encryption and malformed CSV. They
-do not test AI. Budget/goal checks cover thresholds, month/category filters,
-updates, contributions, owner isolation, persistence, encryption and validation.
+54 tests in 7 suites (`test_foundation`, `test_import`, `test_planning`,
+`test_analytics`, `test_ai_insights`, `test_account_settings`,
+`test_key_configuration`). Tests that need storage use a temporary database
+and keys; nothing touches real data. They cover accounts and sign-in, CSRF,
+ownership checks, exact cent arithmetic, validation, encryption and
+tampered-data handling, CSV import (preview, duplicates, rollback, replay),
+budgets and goals, dashboard and unusual-spending rules, the AI adapter
+(consent, validation, timeouts and provider failures, using substitutes
+instead of live calls), account settings and recovery, and pages free of
+inline styles blocked by the Content Security Policy. The same command runs
+automatically on GitHub Actions for every push and pull request.
 
 ## Code structure
 
@@ -236,7 +238,12 @@ updates, contributions, owner isolation, persistence, encryption and validation.
 - `finance/models.py`: transaction record and input validation.
 - `finance/storage.py`: database schema and repositories, encryption/decryption.
 - `finance/templates/` and `finance/static/`: ordinary HTML forms and CSS.
-- `tests/`: executable checks; `docs/`: scope and implementation planning.
+- `finance/mailing.py`: TLS SMTP mailer for recovery codes.
+- `finance/avatar_images.py`: avatar crop, resize and metadata removal.
+- `finance/static/theme.js`: sign-in page colour themes (the only script).
+- `tools/make_logo_pattern.py`: generates the sign-in logo-pattern SVGs.
+- `evaluate_ai.py`, `demo_ai_failure.py`: AI evaluation and failure demo.
+- `tests/`: executable checks; `docs/`: data model, AI evaluation, development log and design diagrams.
 
 ## Storage and deployment limits
 
@@ -264,10 +271,11 @@ Money is stored as integer cents. Net recorded income is not an actual bank
 balance. Encrypted records are decrypted for totals, so large datasets/pagination
 and response-time targets still need evaluation.
 
-The first interface uses server-rendered forms, not a separate REST frontend.
-This is an explicit simplification from the diagram's REST label; the logical
-authentication, finance and persistence boundaries are preserved. Final diagrams
-must reflect the actual interface. The optional adapter targets Google Gemini; a live synthetic request and HTTP route flow have been verified.
+The interface uses server-rendered forms, not a separate REST frontend. This
+is a deliberate simplification from the early architecture diagram's REST
+label; the authentication, finance and persistence boundaries are preserved.
+The optional adapter targets Google Gemini; live requests through the HTTP
+route have been verified.
 
 ## AI evaluation
 
@@ -282,6 +290,17 @@ referenced fact; passing format checks alone does not establish factual accuracy
 
 See [AI evaluation results](docs/AI_EVALUATION.md) for the reviewed December 1
 run. The earlier browser-route connection evidence is in `docs/AI_LIVE_RESULT.json`.
+
+## Troubleshooting
+
+- **AI shows a network error on macOS:** Python from python.org needs its
+  certificates installed once. Run `Install Certificates.command` in
+  `/Applications/Python 3.x/`, then restart the app.
+- **AI shows an authentication error:** create the key in Google AI Studio for
+  the Gemini API (these keys normally start with `AIza`), run
+  `configure_ai.py` again and restart. Never paste the key into chat or commit it.
+- **Port 5003 already in use:** another copy of the app is running; stop it
+  with Ctrl+C in its terminal.
 
 ## References
 
